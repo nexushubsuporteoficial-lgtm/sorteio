@@ -1,0 +1,47 @@
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  // SUAS CHAVES NOVAS AQUI
+  const firebaseConfig = {
+    apiKey: "AIzaSyBw-XvKu8UxrUCO6KL4ijkmAaGAGcLR-4o",
+    authDomain: "nexus-hub-d879f.firebaseapp.com",
+    projectId: "nexus-hub-d879f",
+    storageBucket: "nexus-hub-d879f.firebasestorage.app",
+    messagingSenderId: "425008673664",
+    appId: "1:425008673664:web:874db12a26c34321fdc765"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  // Função para o botão de Login
+  window.entrarNoSorteio = async () => {
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      // SALVA NO BANCO AUTOMATICAMENTE
+      await setDoc(doc(db, "participantes", user.uid), {
+        nome: user.displayName,
+        email: user.email,
+        tickets: 1, // Já começa com 1 por logar
+        dataEntrada: new Date()
+      });
+
+      alert("Logado com sucesso! Você já ganhou 1 ticket.");
+      // Recarrega a página para ver os dados no Firebase
+      location.reload(); 
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao logar: " + error.message);
+    }
+  };
+</script>
+
+<button onclick="entrarNoSorteio()" style="padding: 20px; background: gold; font-weight: bold;">
+    LOGAR E PARTICIPAR
+</button>
